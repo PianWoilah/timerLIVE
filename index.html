@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Pixel Art Gold Timer</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap');
+
+  html, body {
+    margin: 0;
+    padding: 8px;
+    background: transparent;
+    overflow: hidden;
+  }
+
+  /* Obsidian + Gold/Bronze riveted pixel-art plaque matching LEVEL card */
+  .plaque {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 15px;
+    background: linear-gradient(180deg, #2a1e16 0%, #2a1e16 26%, rgba(22, 20, 26, 0.95) 26%, rgba(22, 20, 26, 0.95) 100%);
+    /* Crisp stepped pixel border (outer dark, gold top/left, bronze bottom/right) */
+    box-shadow:
+      0 -2px 0 0 #e09f34,
+      0  2px 0 0 #764416,
+      -2px 0 0 0 #e09f34,
+       2px 0 0 0 #764416,
+      0 -4px 0 0 #0c0a0c,
+      0  4px 0 0 #0c0a0c,
+      -4px 0 0 0 #0c0a0c,
+       4px 0 0 0 #0c0a0c,
+      -2px -2px 0 0 #0c0a0c,
+       2px -2px 0 0 #0c0a0c,
+      -2px  2px 0 0 #0c0a0c,
+       2px  2px 0 0 #0c0a0c,
+      inset 0  2px 0 0 #ffe58a,
+      inset 0 -2px 0 0 #2e1a0a;
+    font-family: 'Silkscreen', 'Courier New', monospace;
+    font-weight: 700;
+    font-size: 19px;
+    line-height: 1;
+    letter-spacing: 1px;
+    user-select: none;
+    image-rendering: pixelated;
+  }
+
+  /* Corner pixel rivets */
+  .rivet {
+    position: absolute;
+    width: 3px;
+    height: 3px;
+    background: #ffe58a;
+    box-shadow: 1px 1px 0 #764416;
+    pointer-events: none;
+  }
+  .rivet.tl { top: 3px; left: 3px; }
+  .rivet.tr { top: 3px; right: 3px; }
+  .rivet.bl { bottom: 3px; left: 3px; }
+  .rivet.br { bottom: 3px; right: 3px; }
+
+  .icon {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+    filter: drop-shadow(2px 2px 0 #0c0a0c);
+  }
+
+  .sep {
+    width: 2px;
+    height: 16px;
+    background: linear-gradient(180deg, #ffe58a 0%, #e09f34 55%, #764416 100%);
+    flex-shrink: 0;
+  }
+
+  .label {
+    color: #ffe58a;
+    font-size: 14px;
+    letter-spacing: 1.5px;
+    text-shadow: 2px 2px 0 #0c0a0c;
+  }
+
+  .clock {
+    color: #ffffff;
+    font-size: 20px;
+    font-variant-numeric: tabular-nums;
+    text-shadow: 2px 2px 0 #0c0a0c;
+  }
+</style>
+</head>
+<body>
+  <div class="plaque">
+    <span class="rivet tl"></span>
+    <span class="rivet tr"></span>
+    <span class="rivet bl"></span>
+    <span class="rivet br"></span>
+
+    <svg class="icon" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+      <!-- Outer dark silhouette -->
+      <rect x="4" y="1" width="8" height="1" fill="#0c0a0c"/>
+      <rect x="4" y="14" width="8" height="1" fill="#0c0a0c"/>
+      <rect x="1" y="4" width="1" height="8" fill="#0c0a0c"/>
+      <rect x="14" y="4" width="1" height="8" fill="#0c0a0c"/>
+      <!-- Gold pixel ring -->
+      <rect x="4" y="2" width="8" height="1" fill="#ffe58a"/>
+      <rect x="2" y="4" width="1" height="8" fill="#ffe58a"/>
+      <rect x="3" y="3" width="1" height="1" fill="#fff6c8"/>
+      <rect x="12" y="3" width="1" height="1" fill="#e09f34"/>
+      <rect x="13" y="4" width="1" height="8" fill="#e09f34"/>
+      <rect x="4" y="13" width="8" height="1" fill="#764416"/>
+      <rect x="3" y="12" width="1" height="1" fill="#e09f34"/>
+      <rect x="12" y="12" width="1" height="1" fill="#764416"/>
+      <!-- Dark obsidian face -->
+      <rect x="3" y="4" width="10" height="8" fill="#16141a"/>
+      <rect x="4" y="3" width="8" height="10" fill="#16141a"/>
+      <!-- Clock hands -->
+      <rect x="7" y="4" width="2" height="5" fill="#fff6c8"/>
+      <rect x="7" y="8" width="4" height="1" fill="#ffe58a"/>
+      <rect x="7" y="8" width="2" height="1" fill="#e09f34"/>
+      <!-- Top pixel crown button -->
+      <rect x="6" y="0" width="4" height="1" fill="#ffe58a"/>
+    </svg>
+
+    <span class="label">TIME</span>
+    <span class="sep"></span>
+    <span class="clock" id="t">0:00:00</span>
+  </div>
+
+<script>
+  const start = Date.now();
+  const el = document.getElementById("t");
+  function pad(n) { return String(n).padStart(2, "0"); }
+  function update() {
+    const s = Math.floor((Date.now() - start) / 1000);
+    const h = Math.floor(s / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    const sec = s % 60;
+    el.textContent = `${h}:${pad(m)}:${pad(sec)}`;
+  }
+  update();
+  setInterval(update, 1000);
+</script>
+</body>
+</html>
